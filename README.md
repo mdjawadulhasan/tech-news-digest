@@ -16,7 +16,9 @@ flowchart TD
     D ==> O["Daily digest<br/>5 articles with summaries"]
     DB ==> I["index.py<br/>chunk and embed"]
     I ==> C[("chroma/<br/>vector store")]
-    C ==> Q["Chat with sources<br/>(planned)"]
+    C ==> R["search.py<br/>find chunks for a question"]
+    DB ==> R
+    R ==> Q["Chat with sources<br/>(planned)"]
 ```
 
 Data is always collected and saved first. The digest reads only from the database and never from the internet.
@@ -29,6 +31,8 @@ Data is always collected and saved first. The digest reads only from the databas
 | 4 | `digest.py` | Score, pick, summarize and write the digest | LLM |
 
 `score.py` holds the scoring logic and is called by `digest.py`. The feeds are listed in `feeds.json`.
+
+`search.py` finds the best chunks for a question. It combines search by meaning (Chroma) with search by keywords (SQLite FTS5), understands phrases like "this week" or "in November", and returns at most two chunks per article.
 
 ## Inside the digest
 
@@ -79,6 +83,8 @@ Articles are sorted by score, then newest first. The code walks down the list an
 | `topic`, `score` | Filled in by scoring |
 | `digest_date` | The day it was in a digest, so it is not sent on another day |
 
+**SQLite, table `chunks`:** the same chunks as in Chroma, for keyword search.
+
 **Chroma, collection `articles`:** many chunks per article. Chunk `3-1` is part 1 of article 3 and carries `article_id = 3`, the title, link and date. It can be rebuilt from SQLite at any time.
 
 ## Design decisions
@@ -122,7 +128,7 @@ With Ollama running:
 .venv/bin/python digest.py      # 4. build the digest
 ```
 
-Use `digest.py 7` for the last seven days. Use `index.py "your question"` to search the saved articles.
+Use `digest.py 7` for the last seven days. Use `search.py "your question"` to search the saved articles.
 
 **To adapt it:** edit `feeds.json` for sources, `TOPICS` and `SKIP` in `score.py` for interests, and the settings at the top of `digest.py` for limits.
 
@@ -135,6 +141,5 @@ Use `digest.py 7` for the last seven days. Use `index.py "your question"` to sea
 
 ## Planned
 
-- Hybrid search: keywords and meaning together, with date ranges
 - Chat built with LangGraph that checks its answers against the sources
 - FastAPI service, with n8n for the daily schedule, delivery and chat page

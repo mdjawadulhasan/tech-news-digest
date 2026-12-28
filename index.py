@@ -63,7 +63,19 @@ def index_new_articles(db, index, batch_size=64):
     for start in range(0, len(documents), batch_size):
         index.add_documents(documents[start:start + batch_size])
         print(f"\r{min(start + batch_size, len(documents))}/{len(documents)} chunks", end="", flush=True)
+    add_keywords(db, chunks_by_article)
     return len(new), len(documents)
+
+
+def add_keywords(db, chunks_by_article):
+    """Add chunks to the keyword index in SQLite, if they are not there yet."""
+    done = {row[0] for row in db.execute("SELECT DISTINCT article_id FROM chunks")}
+    with db:
+        db.executemany(
+            "INSERT INTO chunks (body, chunk_id, article_id, published) VALUES (?, ?, ?, ?)",
+            [(doc.page_content, doc.id, doc.metadata["article_id"], doc.metadata["published"])
+             for chunks in chunks_by_article for doc in chunks
+             if doc.metadata["article_id"] not in done])
 
 
 if __name__ == "__main__":

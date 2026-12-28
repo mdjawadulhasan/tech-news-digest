@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS articles (
     digest_date  TEXT                   -- day it was in the digest, so it is not sent twice
 );
 CREATE INDEX IF NOT EXISTS idx_published ON articles (published_at);
+
+-- Same chunks as in Chroma, for keyword search
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(
+    body, chunk_id UNINDEXED, article_id UNINDEXED, published UNINDEXED,
+    tokenize = 'porter unicode61'
+);
 """
 
 
