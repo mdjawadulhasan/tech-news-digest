@@ -1,0 +1,10 @@
+{
+  "name": "tech-news-digest",
+  "private": true,
+  "scripts": {
+    "n8n": "n8n start"
+  },
+  "dependencies": {
+    "n8n": "2.50.20"
+  }
+}

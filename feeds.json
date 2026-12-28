@@ -1,0 +1,12 @@
+[
+  {"source": "Hacker News", "url": "https://hnrss.org/frontpage", "has_text": false, "fetch_page": true},
+  {"source": "Simon Willison", "url": "https://simonwillison.net/atom/everything/"},
+  {"source": "InfoQ", "url": "https://feed.infoq.com/", "fetch_page": true},
+  {"source": "n8n Blog", "url": "https://blog.n8n.io/rss/"},
+  {"source": "PostgreSQL", "url": "https://www.postgresql.org/news.rss"},
+  {"source": "GitHub Blog", "url": "https://github.blog/feed/"},
+  {"source": "Kubernetes", "url": "https://kubernetes.io/feed.xml"},
+  {"source": "Docker", "url": "https://www.docker.com/feed/"},
+  {"source": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml", "fetch_page": true},
+  {"source": "Martin Fowler", "url": "https://martinfowler.com/feed.atom"}
+]
