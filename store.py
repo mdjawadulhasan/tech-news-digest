@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS articles (
     text         TEXT NOT NULL,
     topic        TEXT,                  -- filled in later by scoring
     score        INTEGER,
-    page_status  TEXT                   -- result of opening the article page
+    page_status  TEXT,                  -- result of opening the article page
+    digest_date  TEXT                   -- day it was in the digest, so it is not sent twice
 );
 CREATE INDEX IF NOT EXISTS idx_published ON articles (published_at);
 """
