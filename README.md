@@ -28,6 +28,7 @@ flowchart TD
 | `search.py` | Find chunks by meaning (Chroma) and by keywords (SQLite) |
 | `agent.py` | Answer questions and check every fact |
 | `api.py` | Let other programs, such as n8n, run the digest and ask questions |
+| `chat.py` | Chat page built with Streamlit |
 
 ## The agent loop
 
@@ -88,5 +89,24 @@ Or start the API, which only your own computer can reach:
 |---|---|
 | `POST /digest` | Runs steps 1 to 4 and returns the digest |
 | `POST /ask` with `{"question": "..."}` | Returns the answer and its links |
+
+### Daily digest on Telegram
+
+n8n calls the API every day at 8:00 and sends the result. It needs Node 26 and the running API.
+
+```bash
+npm install
+N8N_USER_FOLDER="$PWD" N8N_LISTEN_ADDRESS=127.0.0.1 npm run n8n
+```
+
+Open `http://127.0.0.1:5678`, import `flows/daily_digest.json`, add your Telegram credential and chat ID to both Telegram nodes, set your time zone in the workflow settings, and publish the flow.
+
+### Chat page
+
+With the API running, start the chat and open `http://127.0.0.1:8501`:
+
+```bash
+.venv/bin/streamlit run chat.py
+```
 
 Change the feeds in `feeds.json` and your interests in `score.py`.
