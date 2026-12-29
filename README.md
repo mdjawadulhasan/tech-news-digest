@@ -2,8 +2,6 @@
 
 A local AI agent that collects developer news, summarizes the five best articles of the day, and answers questions with checked sources. Everything runs on your own machine with a local LLM.
 
-**Status:** works from the command line. A FastAPI service and n8n (daily schedule, delivery, chat page) are planned.
-
 ## How it works
 
 ```mermaid
@@ -29,25 +27,21 @@ flowchart TD
 | `score.py`, `digest.py` | Score, pick and summarize the daily top five |
 | `search.py` | Find chunks by meaning (Chroma) and by keywords (SQLite) |
 | `agent.py` | Answer questions and check every fact |
+| `api.py` | Let other programs, such as n8n, run the digest and ask questions |
 
 ## The agent loop
 
-Built with LangGraph. The boxes are the functions in `agent.py`.
+Built with LangGraph in `agent.py`. The LLM writes the answer as separate facts, checks each one against its source, and removes those that fail.
 
 ```mermaid
 flowchart TD
-    Q(["Question"]) ==> S["search_step<br/>find up to 6 chunks"]
-    S ==> A["answer_step<br/>LLM writes 1 to 4 facts with sources"]
-    A ==> D1{"check_or_retry<br/>any facts?"}
-    D1 ==>|yes| C["check_step<br/>LLM checks each fact, false ones are removed"]
-    C ==> D2{"retry_or_finish<br/>any facts left?"}
-    D1 ==>|no| D3{"retry_or_finish<br/>fewer than 2 retries?"}
-    D2 ==>|no| D3
-    D3 ==>|yes| R["reword_step<br/>LLM writes new search words"]
-    R ==>|search again| S
-    D2 ==>|yes| F["finish_step"]
-    D3 ==>|no| F
-    F ==> O(["Facts with links,<br/>or: I don't know"])
+    Q["Question"] ==> S["Search"]
+    S ==> A["Answer"]
+    A ==> C["Check facts"]
+    C ==>|facts passed| F["Send answer with links"]
+    C ==>|no facts| R["Reword"]
+    R ==>|max 2 times| S
+    C ==>|no retries left| N["I don't know"]
 ```
 
 In a small test with 29 hand written claims, the check accepted all 14 true ones and rejected 12 of 15 false ones.
@@ -67,16 +61,6 @@ flowchart TD
 
 The LLM rates relevance and importance from 1 to 5, and the score is the sum. Off topic articles and product lists get a low score. Code then picks at most two articles per source and two per topic.
 
-## Design decisions
-
-| Decision | Reason |
-|---|---|
-| Local LLM through Ollama | No API cost, and the data stays on the machine |
-| LangGraph only for the agent | It needs a loop with decisions, the digest is a straight line |
-| Code picks the top five, not the LLM | When two articles swapped places, the LLM changed its choice in 28 of 36 pairs |
-| Facts that fail the check are removed | Fewer facts are better than wrong ones |
-| Save every article, filter later | The filter makes mistakes |
-
 ## Run it
 
 You need Python 3.12 and [Ollama](https://ollama.com), which must be running.
@@ -94,10 +78,15 @@ python3.12 -m venv .venv
 .venv/bin/python agent.py "What is new in Git 2.98?"
 ```
 
+Or start the API, which only your own computer can reach:
+
+```bash
+.venv/bin/uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+| Request | Result |
+|---|---|
+| `POST /digest` | Runs steps 1 to 4 and returns the digest |
+| `POST /ask` with `{"question": "..."}` | Returns the answer and its links |
+
 Change the feeds in `feeds.json` and your interests in `score.py`.
-
-## Known limits
-
-- The agent reads only the chunks it finds, so an answer from a long article can be incomplete.
-- The claim check can miss a false fact when its words and numbers do appear in the source.
-- Digest summaries are not checked against the article yet.

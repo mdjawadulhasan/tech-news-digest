@@ -1,4 +1,3 @@
-"""Answer questions from the saved articles, and check every claim before sending it."""
 import re
 import sys
 from datetime import date

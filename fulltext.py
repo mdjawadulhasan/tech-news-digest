@@ -1,4 +1,3 @@
-"""Open article pages to get the text that some feeds leave out."""
 import json
 import sys
 import time

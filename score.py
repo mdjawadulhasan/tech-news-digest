@@ -1,4 +1,3 @@
-"""Score how well news articles match your interests."""
 from typing import Literal
 
 from langchain_core.prompts import ChatPromptTemplate

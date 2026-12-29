@@ -1,4 +1,3 @@
-"""Pick the best recent articles and write the daily digest."""
 import sys
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone

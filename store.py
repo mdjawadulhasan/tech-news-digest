@@ -1,4 +1,3 @@
-"""Save news articles to SQLite and skip the ones we already have."""
 import html
 import json
 import re
@@ -104,12 +103,17 @@ def try_fetch(feed):
         return feed, [], error
 
 
-if __name__ == "__main__":
+def collect(db):
+    """Download all feeds, save the new articles, and return [(source, found, new, error)]."""
     feeds = json.loads((ROOT / "feeds.json").read_text())
-    db = connect()
     with ThreadPoolExecutor(5) as pool:
-        for feed, articles, error in pool.map(try_fetch, feeds):
-            result = f"FAILED: {error}" if error else f"{len(articles):>3} found, {save_articles(db, articles):>3} new"
-            print(f"{feed['source']:<15} {result}")
+        return [(feed["source"], len(articles), save_articles(db, articles), error)
+                for feed, articles, error in pool.map(try_fetch, feeds)]
+
+
+if __name__ == "__main__":
+    db = connect()
+    for source, found, new, error in collect(db):
+        print(f"{source:<15} " + (f"FAILED: {error}" if error else f"{found:>3} found, {new:>3} new"))
     print("Total saved:", db.execute("SELECT count(*) FROM articles").fetchone()[0])
     db.close()

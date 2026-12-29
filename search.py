@@ -1,4 +1,3 @@
-"""Find the best chunks for a question, by meaning and by keywords together."""
 import re
 import sys
 from collections import Counter, defaultdict

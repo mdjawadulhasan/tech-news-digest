@@ -1,4 +1,3 @@
-"""Make saved articles searchable by meaning (the retrieval part of RAG)."""
 import sys
 from datetime import datetime
 
