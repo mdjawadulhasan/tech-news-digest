@@ -77,10 +77,15 @@ def search_keywords(db, question, start, end):
         "ORDER BY rank LIMIT ?", [query, start, end, POOL])]
 
 
-def search(db, index, question, count=6, now=None):
-    """Return the best chunks as dictionaries, best first."""
+def search(db, index, question, count=6, now=None, dates_from=None):
+    """Return the best chunks as dictionaries, best first.
+
+    dates_from: read the dates from this text instead, for a reworded question that lost its "this week".
+    """
     now = now or datetime.now()
     start, end, text = find_dates(question, now)
+    if dates_from:
+        start, end, _ = find_dates(dates_from, now)
     has_dates = start is not None
     start = int(start.timestamp()) if has_dates else 0
     end = int(end.timestamp()) if has_dates else 2**40
